@@ -3,310 +3,408 @@
 <html lang="it">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#f5f2eb">
 <title>La mia Agenda</title>
 <style>
-:root {
-  --bg:#f5f2eb; --paper:#fffefa; --ink:#343b39;
-  --green:#668477; --line:#e6e1d7; --soft:#e9eee9;
-}
-* { box-sizing:border-box; }
-body {
-  margin:0; background:var(--bg); color:var(--ink);
-  font-family:Arial,sans-serif;
-}
-header {
-  padding:22px 18px 14px; background:var(--paper);
-  border-bottom:1px solid var(--line);
-}
-h1 { margin:0; font-family:Georgia,serif; font-size:27px; }
-header p { margin:6px 0 0; color:#777; font-size:14px; }
-nav {
-  display:flex; gap:8px; padding:12px;
-  overflow-x:auto; background:var(--paper);
-}
-button {
-  border:0; border-radius:12px; padding:12px 15px;
-  background:var(--soft); color:var(--ink);
-  font-size:15px; cursor:pointer;
-}
-button.active, .primary { background:var(--green); color:white; }
-main { padding:14px; max-width:850px; margin:auto; }
-.page {
-  display:none; background:var(--paper); padding:17px;
-  border-radius:17px; margin-bottom:15px;
-  border:1px solid var(--line);
-}
-.page.active { display:block; }
-h2 { font-family:Georgia,serif; font-weight:normal; margin:4px 0 15px; }
-input, textarea, select {
-  width:100%; padding:13px; border:1px solid var(--line);
-  border-radius:10px; background:#fff; font:16px Arial;
-  color:var(--ink); margin:6px 0 12px;
-}
-textarea { min-height:110px; resize:vertical; }
-.task { display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid var(--line); }
-.task input { width:20px; margin:0; }
-#calendar {
-  display:grid; grid-template-columns:repeat(7,1fr); gap:5px;
-}
-.day {
-  min-height:43px; border-radius:9px; background:#f2f0e9;
-  display:grid; place-items:center; cursor:pointer;
-}
-.day.today { background:var(--green); color:white; }
-.day.selected { outline:2px solid #b28e62; }
-#canvas {
-  width:100%; height:380px; display:block; background:#fff;
-  border:1px solid var(--line); border-radius:10px;
-  touch-action:none;
-}
-.tools { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0; align-items:center; }
-.tools input { width:auto; margin:0; }
-.small { color:#777; font-size:13px; }
+*{box-sizing:border-box}
+body{margin:0;background:#f5f2eb;color:#35413b;font-family:Arial,sans-serif}
+header{background:#fffefa;padding:20px;border-bottom:1px solid #e5e0d6}
+h1{font-family:Georgia,serif;font-size:27px;margin:0}
+header p{color:#888;margin:6px 0 0}
+nav{display:flex;gap:7px;overflow-x:auto;background:#fffefa;padding:12px;position:sticky;top:0;z-index:5}
+button{border:0;border-radius:12px;padding:13px 16px;background:#e8eee8;color:#35413b;font-size:15px;cursor:pointer;touch-action:manipulation}
+button.active,.primary{background:#668477;color:white}
+main{max-width:850px;margin:auto;padding:14px}
+.page{display:none;background:#fffefa;border:1px solid #e5e0d6;border-radius:16px;padding:18px;margin-bottom:15px}
+.page.active{display:block}
+h2{font-family:Georgia,serif;font-weight:normal;font-size:23px}
+input,textarea{width:100%;padding:13px;border:1px solid #ddd8ce;border-radius:10px;font-size:16px;margin:6px 0 14px;background:white;color:#35413b}
+textarea{min-height:110px;resize:vertical}
+label{display:block;font-size:14px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.tools input{width:auto;margin:0}
+#calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.day{min-height:45px;border-radius:9px;background:#f0eee7;display:grid;place-items:center;cursor:pointer}
+.day.today{background:#668477;color:white}
+.day.selected{outline:2px solid #ad8b60}
+.weekday{text-align:center;font-weight:bold;padding:8px 0}
+.task{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #eee}
+.task input{width:22px;margin:0}
+.task span{flex:1}
+#canvas{display:block;width:100%;height:380px;background:white;border:1px solid #ddd8ce;border-radius:10px;touch-action:none}
+.small{font-size:13px;color:#888}
 </style>
 </head>
 <body>
 <header>
-  <h1>La mia Agenda</h1>
-  <p>Un piccolo spazio tutto per te</p>
+<h1>La mia Agenda</h1>
+<p>Il mio spazio, ogni giorno</p>
 </header>
 
 <nav>
-  <button class="active" data-page="oggi">Oggi</button>
-  <button data-page="calendario">Calendario</button>
-  <button data-page="attivita">Attività</button>
-  <button data-page="appunti">Appunti</button>
-  <button data-page="quaderno">Quaderno</button>
-  <button data-page="dati">Salvataggio</button>
+<button class="active" data-page="oggi">Oggi</button>
+<button data-page="calendario">Calendario</button>
+<button data-page="attivita">Attività</button>
+<button data-page="appunti">Appunti</button>
+<button data-page="quaderno">Quaderno</button>
+<button data-page="dati">Backup</button>
 </nav>
 
 <main>
 <section class="page active" id="oggi">
-  <h2>La giornata</h2>
-  <p id="today"></p>
-  <label>Le mie priorità</label>
-  <textarea id="priorita" placeholder="Cosa è importante oggi?"></textarea>
-  <label>Appuntamenti</label>
-  <textarea id="appuntamenti" placeholder="Orari e impegni della giornata..."></textarea>
-  <label>Note della giornata</label>
-  <textarea id="noteoggi" placeholder="Scrivi qui i tuoi pensieri..."></textarea>
+<h2>La mia giornata</h2>
+<p id="today"></p>
+<label>Le mie priorità</label>
+<textarea id="priorita" placeholder="Cosa voglio fare oggi?"></textarea>
+<label>Appuntamenti</label>
+<textarea id="appuntamenti" placeholder="Orari e impegni..."></textarea>
+<label>Note della giornata</label>
+<textarea id="noteoggi" placeholder="I miei pensieri..."></textarea>
 </section>
 
 <section class="page" id="calendario">
-  <h2>Il mio calendario</h2>
-  <div class="tools">
-    <button id="prev">◀</button>
-    <strong id="month"></strong>
-    <button id="next">▶</button>
-  </div>
-  <div id="calendar"></div>
-  <p id="chosen"></p>
-  <label>Appuntamenti del giorno selezionato</label>
-  <textarea id="notecal" placeholder="Scrivi gli appuntamenti..."></textarea>
+<h2>Il mio calendario</h2>
+<div class="tools">
+<button id="prev">◀</button>
+<strong id="month"></strong>
+<button id="next">▶</button>
+</div>
+<div id="calendar"></div>
+<p id="chosen">Seleziona un giorno</p>
+<label>Appuntamenti del giorno</label>
+<textarea id="notecal" placeholder="Scrivi qui..."></textarea>
 </section>
 
 <section class="page" id="attivita">
-  <h2>Le mie attività</h2>
-  <input id="newtask" placeholder="Aggiungi una nuova attività">
-  <button class="primary" id="addtask">Aggiungi attività</button>
-  <div id="tasks"></div>
+<h2>Le mie attività</h2>
+<input id="newtask" placeholder="Nuova attività">
+<button class="primary" id="addtask">+ Aggiungi</button>
+<div id="tasks"></div>
 </section>
 
 <section class="page" id="appunti">
-  <h2>Il mio spazio appunti</h2>
-  <input id="titoloappunto" placeholder="Titolo dell'appunto">
-  <textarea id="testoappunto" placeholder="Scrivi liberamente..."></textarea>
+<h2>I miei appunti</h2>
+<label>Titolo</label>
+<input id="titoloappunto" placeholder="Titolo dell'appunto">
+<label>Testo</label>
+<textarea id="testoappunto" placeholder="Scrivi liberamente..."></textarea>
 </section>
 
 <section class="page" id="quaderno">
-  <h2>Il mio quaderno</h2>
-  <p class="small">Scrivi o disegna con il dito o con il pennino.</p>
-  <div class="tools">
-    <label>Colore <input type="color" id="colore" value="#344b42"></label>
-    <label>Spessore <input type="range" id="spessore" min="1" max="18" value="3"></label>
-    <button id="gomma">Gomma</button>
-    <button id="penna">Penna</button>
-    <button id="pulisci">Cancella pagina</button>
-  </div>
-  <canvas id="canvas"></canvas>
-  <button class="primary" id="salvagrafica">Salva disegno</button>
-  <button id="scaricadisegno">Esporta immagine</button>
+<h2>Il mio quaderno</h2>
+<p class="small">Scrivi e disegna con il pennino o con il dito.</p>
+<div class="tools">
+<label>Colore <input type="color" id="colore" value="#354d42"></label>
+<label>Spessore <input type="range" id="spessore" min="1" max="20" value="3"></label>
+</div>
+<div class="tools">
+<button id="penna" class="active">✎ Penna</button>
+<button id="gomma">Gomma</button>
+<button id="pulisci">Cancella tutto</button>
+</div>
+<canvas id="canvas"></canvas>
+<div class="tools">
+<button class="primary" id="salvagrafica">Salva disegno</button>
+<button id="scaricadisegno">Esporta immagine</button>
+</div>
 </section>
 
 <section class="page" id="dati">
-  <h2>I miei dati</h2>
-  <p>Le modifiche vengono salvate automaticamente su questo dispositivo.</p>
-  <button class="primary" id="esporta">Esporta copia di sicurezza</button>
-  <p class="small">Puoi conservare il file esportato per recuperare i tuoi appunti.</p>
-  <label>Importa una copia precedente</label>
-  <input type="file" id="importa" accept=".json,application/json">
+<h2>Salvataggio e backup</h2>
+<p>I tuoi appunti vengono salvati automaticamente su questo dispositivo.</p>
+<button class="primary" id="esporta">Esporta copia di sicurezza</button>
+<label>Ripristina una copia precedente</label>
+<input type="file" id="importa" accept=".json,application/json">
 </section>
 </main>
 
 <script>
+(function(){
+"use strict";
+
 const $ = id => document.getElementById(id);
 const fields = ["priorita","appuntamenti","noteoggi","notecal","titoloappunto","testoappunto"];
-function save() {
+let tasks = [];
+let calendarNotes = {};
+let selectedDate = "";
+let drawing = "";
+let erasing = false;
+let canvasReady = false;
+let shown = new Date();
+
+try {
+  const saved = JSON.parse(localStorage.getItem("miaAgenda") || "{}");
+  fields.forEach(id => {
+    if(typeof saved[id] === "string") $(id).value = saved[id];
+  });
+  tasks = saved.tasks || [];
+  calendarNotes = saved.calendarNotes || {};
+  drawing = saved.drawing || "";
+} catch(e) {}
+
+function save(){
   const data = {};
   fields.forEach(id => data[id] = $(id).value);
   data.tasks = tasks;
   data.calendarNotes = calendarNotes;
   data.drawing = drawing;
-  localStorage.setItem("miaAgenda", JSON.stringify(data));
+  try {
+    localStorage.setItem("miaAgenda",JSON.stringify(data));
+  } catch(e) {
+    alert("Spazio di salvataggio insufficiente.");
+  }
 }
-let tasks = [], calendarNotes = {}, drawing = "";
-try {
-  const old = JSON.parse(localStorage.getItem("miaAgenda") || "{}");
-  fields.forEach(id => { if(old[id]) $(id).value = old[id]; });
-  tasks = old.tasks || [];
-  calendarNotes = old.calendarNotes || {};
-  drawing = old.drawing || "";
-} catch(e) {}
 
-fields.forEach(id => $(id).addEventListener("input", () => {
-  if(id === "notecal" && selectedDate) calendarNotes[selectedDate] = $(id).value;
-  save();
-}));
+fields.forEach(id => {
+  $(id).addEventListener("input",function(){
+    if(id === "notecal" && selectedDate){
+      calendarNotes[selectedDate] = this.value;
+    }
+    save();
+  });
+});
+
+function showPage(name){
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+  const page = $(name);
+  if(!page) return;
+  page.classList.add("active");
+  document.querySelector('[data-page="'+name+'"]').classList.add("active");
+
+  if(name === "quaderno") setupCanvas();
+  if(name === "calendario") renderCalendar();
+}
 
 document.querySelectorAll("nav button").forEach(btn => {
-  btn.onclick = () => {
-    document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
-    document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
-    btn.classList.add("active");
-    $(btn.dataset.page).classList.add("active");
-  };
+  btn.addEventListener("click",function(){
+    showPage(this.dataset.page);
+  });
 });
 
-$("today").textContent = new Date().toLocaleDateString("it-IT", {
-  weekday:"long", day:"numeric", month:"long", year:"numeric"
+$("today").textContent = new Date().toLocaleDateString("it-IT",{
+  weekday:"long",day:"numeric",month:"long",year:"numeric"
 });
 
-function renderTasks() {
-  $("tasks").innerHTML = "";
+function renderTasks(){
+  const list = $("tasks");
+  list.innerHTML = "";
   tasks.forEach((task,i) => {
     const row = document.createElement("div");
     row.className = "task";
     const check = document.createElement("input");
-    check.type = "checkbox"; check.checked = task.done;
-    check.onchange = () => { tasks[i].done = check.checked; save(); };
-    const label = document.createElement("span");
-    label.textContent = task.text;
-    if(task.done) label.style.textDecoration = "line-through";
+    check.type = "checkbox";
+    check.checked = task.done;
+    check.addEventListener("change",function(){
+      tasks[i].done = this.checked;
+      renderTasks();
+      save();
+    });
+    const text = document.createElement("span");
+    text.textContent = task.text;
+    if(task.done) text.style.textDecoration = "line-through";
     const del = document.createElement("button");
-    del.textContent = "×";
-    del.onclick = () => { tasks.splice(i,1); renderTasks(); save(); };
-    row.append(check,label,del);
-    $("tasks").append(row);
+    del.textContent = "Elimina";
+    del.addEventListener("click",function(){
+      tasks.splice(i,1);
+      renderTasks();
+      save();
+    });
+    row.append(check,text,del);
+    list.append(row);
   });
 }
-$("addtask").onclick = () => {
+
+$("addtask").addEventListener("click",function(){
   const value = $("newtask").value.trim();
   if(!value) return;
   tasks.push({text:value,done:false});
   $("newtask").value = "";
-  renderTasks(); save();
-};
+  renderTasks();
+  save();
+});
+
+$("newtask").addEventListener("keydown",function(e){
+  if(e.key === "Enter") $("addtask").click();
+});
+
 renderTasks();
 
-let shown = new Date(), selectedDate = "";
-const monthNames = ["Gennaio","Febbraio","Marzo","Aprile","Maggio","Giugno","Luglio","Agosto","Settembre","Ottobre","Novembre","Dicembre"];
-function renderCalendar() {
-  const year = shown.getFullYear(), month = shown.getMonth();
-  $("month").textContent = monthNames[month] + " " + year;
-  const cal = $("calendar"); cal.innerHTML = "";
-  ["L","M","M","G","V","S","D"].forEach(x => {
-    const el = document.createElement("div"); el.textContent = x;
-    el.style.textAlign = "center"; el.style.fontWeight = "bold"; cal.append(el);
+const months = ["Gennaio","Febbraio","Marzo","Aprile","Maggio","Giugno","Luglio","Agosto","Settembre","Ottobre","Novembre","Dicembre"];
+
+function renderCalendar(){
+  const year = shown.getFullYear();
+  const month = shown.getMonth();
+  $("month").textContent = months[month] + " " + year;
+  const cal = $("calendar");
+  cal.innerHTML = "";
+
+  ["L","M","M","G","V","S","D"].forEach(letter => {
+    const el = document.createElement("div");
+    el.className = "weekday";
+    el.textContent = letter;
+    cal.append(el);
   });
+
   const first = (new Date(year,month,1).getDay()+6)%7;
-  for(let i=0;i<first;i++) cal.append(document.createElement("div"));
-  const count = new Date(year,month+1,0).getDate();
-  for(let d=1;d<=count;d++) {
-    const el = document.createElement("div"); el.className = "day"; el.textContent = d;
+  for(let i=0;i<first;i++){
+    cal.append(document.createElement("div"));
+  }
+
+  const total = new Date(year,month+1,0).getDate();
+  const now = new Date();
+
+  for(let d=1;d<=total;d++){
     const key = year+"-"+String(month+1).padStart(2,"0")+"-"+String(d).padStart(2,"0");
-    const now = new Date();
-    if(d===now.getDate() && month===now.getMonth() && year===now.getFullYear()) el.classList.add("today");
+    const el = document.createElement("div");
+    el.className = "day";
+    el.textContent = d;
+
+    if(d===now.getDate() && month===now.getMonth() && year===now.getFullYear()){
+      el.classList.add("today");
+    }
     if(key===selectedDate) el.classList.add("selected");
-    el.onclick = () => {
+
+    el.addEventListener("click",function(){
       selectedDate = key;
-      $("chosen").textContent = "Appuntamenti per il "+d+" "+monthNames[month]+" "+year;
+      $("chosen").textContent = "Appuntamenti: "+d+" "+months[month]+" "+year;
       $("notecal").value = calendarNotes[key] || "";
       renderCalendar();
-    };
+    });
     cal.append(el);
   }
 }
-$("prev").onclick = () => { shown.setMonth(shown.getMonth()-1); renderCalendar(); };
-$("next").onclick = () => { shown.setMonth(shown.getMonth()+1); renderCalendar(); };
+
+$("prev").addEventListener("click",function(){
+  shown = new Date(shown.getFullYear(),shown.getMonth()-1,1);
+  renderCalendar();
+});
+$("next").addEventListener("click",function(){
+  shown = new Date(shown.getFullYear(),shown.getMonth()+1,1);
+  renderCalendar();
+});
+
 renderCalendar();
 
-const canvas = $("canvas"), ctx = canvas.getContext("2d");
-let drawing = "", painting = false, last = null, erasing = false;
-function setupCanvas() {
-  const old = drawing;
-  const rect = canvas.getBoundingClientRect();
-  const ratio = window.devicePixelRatio || 1;
-  canvas.width = rect.width * ratio;
-  canvas.height = 380 * ratio;
-  ctx.setTransform(ratio,0,0,ratio,0,0);
-  ctx.lineCap = "round"; ctx.lineJoin = "round";
-  if(old) {
-    const img = new Image();
-    img.onload = () => ctx.drawImage(img,0,0,rect.width,380);
-    img.src = old;
+const canvas = $("canvas");
+const ctx = canvas.getContext("2d");
+let painting = false;
+let last = null;
+
+function setupCanvas(){
+  if(!canvasReady){
+    canvasReady = true;
+    const rect = canvas.getBoundingClientRect();
+    const ratio = window.devicePixelRatio || 1;
+    canvas.width = Math.max(1,Math.round(rect.width*ratio));
+    canvas.height = Math.round(380*ratio);
+    ctx.setTransform(ratio,0,0,ratio,0,0);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    if(drawing){
+      const img = new Image();
+      img.onload = function(){
+        ctx.drawImage(img,0,0,rect.width,380);
+      };
+      img.src = drawing;
+    }
   }
 }
-function point(e) {
-  const r = canvas.getBoundingClientRect();
-  return {x:e.clientX-r.left,y:e.clientY-r.top};
-}
-canvas.addEventListener("pointerdown", e => {
-  painting = true; last = point(e); canvas.setPointerCapture(e.pointerId);
-});
-canvas.addEventListener("pointermove", e => {
-  if(!painting) return;
-  const p = point(e);
-  ctx.beginPath(); ctx.moveTo(last.x,last.y); ctx.lineTo(p.x,p.y);
-  ctx.strokeStyle = erasing ? "#ffffff" : $("colore").value;
-  ctx.lineWidth = erasing ? 24 : Number($("spessore").value);
-  ctx.stroke(); last = p;
-});
-function stopPaint() { painting = false; last = null; }
-canvas.addEventListener("pointerup", stopPaint);
-canvas.addEventListener("pointercancel", stopPaint);
-$("gomma").onclick = () => erasing = true;
-$("penna").onclick = () => erasing = false;
-$("pulisci").onclick = () => { ctx.clearRect(0,0,canvas.width,canvas.height); drawing=""; save(); };
-$("salvagrafica").onclick = () => {
-  drawing = canvas.toDataURL("image/png"); save(); alert("Disegno salvato!");
-};
-$("scaricadisegno").onclick = () => {
-  const a = document.createElement("a");
-  a.href = canvas.toDataURL("image/png"); a.download = "quaderno.png"; a.click();
-};
-setupCanvas();
-if(drawing) {
-  const img = new Image();
-  img.onload = () => ctx.drawImage(img,0,0,canvas.clientWidth,380);
-  img.src = drawing;
+
+function getPoint(e){
+  const rect = canvas.getBoundingClientRect();
+  return {x:e.clientX-rect.left,y:e.clientY-rect.top};
 }
 
-$("esporta").onclick = () => {
+canvas.addEventListener("pointerdown",function(e){
+  e.preventDefault();
+  setupCanvas();
+  painting = true;
+  last = getPoint(e);
+  canvas.setPointerCapture(e.pointerId);
+  ctx.beginPath();
+  ctx.arc(last.x,last.y,Math.max(1,Number($("spessore").value)/2),0,Math.PI*2);
+  ctx.fillStyle = erasing ? "#ffffff" : $("colore").value;
+  ctx.fill();
+});
+
+canvas.addEventListener("pointermove",function(e){
+  if(!painting) return;
+  e.preventDefault();
+  const p = getPoint(e);
+  ctx.beginPath();
+  ctx.moveTo(last.x,last.y);
+  ctx.lineTo(p.x,p.y);
+  ctx.strokeStyle = erasing ? "#ffffff" : $("colore").value;
+  ctx.lineWidth = erasing ? 26 : Number($("spessore").value);
+  ctx.stroke();
+  last = p;
+});
+
+function stopPaint(){
+  painting = false;
+  last = null;
+}
+canvas.addEventListener("pointerup",stopPaint);
+canvas.addEventListener("pointercancel",stopPaint);
+canvas.addEventListener("lostpointercapture",stopPaint);
+
+$("penna").addEventListener("click",function(){
+  erasing = false;
+  $("penna").classList.add("active");
+  $("gomma").classList.remove("active");
+});
+$("gomma").addEventListener("click",function(){
+  erasing = true;
+  $("gomma").classList.add("active");
+  $("penna").classList.remove("active");
+});
+
+$("pulisci").addEventListener("click",function(){
+  if(!confirm("Vuoi cancellare tutto il disegno?")) return;
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  drawing = "";
+  save();
+});
+
+$("salvagrafica").addEventListener("click",function(){
+  drawing = canvas.toDataURL("image/png");
+  save();
+  alert("Disegno salvato!");
+});
+
+$("scaricadisegno").addEventListener("click",function(){
+  const a = document.createElement("a");
+  a.href = canvas.toDataURL("image/png");
+  a.download = "quaderno.png";
+  a.click();
+});
+
+$("esporta").addEventListener("click",function(){
   save();
   const blob = new Blob([localStorage.getItem("miaAgenda")],{type:"application/json"});
+  const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob); a.download = "backup-agenda.json"; a.click();
-};
-$("importa").onchange = async e => {
-  const file = e.target.files[0]; if(!file) return;
-  try {
+  a.href = url;
+  a.download = "backup-agenda.json";
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+
+$("importa").addEventListener("change",async function(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  try{
     const data = JSON.parse(await file.text());
     localStorage.setItem("miaAgenda",JSON.stringify(data));
     location.reload();
-  } catch(err) { alert("File non valido."); }
-};
+  }catch(err){
+    alert("Il file selezionato non è valido.");
+  }
+});
+
+})();
 </script>
 </body>
 </html>
